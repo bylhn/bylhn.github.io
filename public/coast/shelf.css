@@ -1,0 +1,116 @@
+/* 등대 기록실 책장: 책장 → 책 펼침(왼쪽 요약 + 오른쪽 원본 넘김) */
+#shelfView{width:min(1100px,calc(100% - 24px));max-width:none;max-height:calc(100svh - 24px);padding:0;border:0;border-radius:14px;
+  background:transparent;box-shadow:none;overflow:visible;color:#44352d}
+#shelfView:not(.reading){width:min(600px,calc(100% - 24px))}
+#shelfView::backdrop{background:#19353fa8;backdrop-filter:blur(3px)}
+#shelfView[open]{animation:shelf-in .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes shelf-in{from{opacity:0;transform:scale(.86) translateY(16px)}to{opacity:1;transform:none}}
+.sv-bar{display:flex;align-items:center;gap:10px;margin:0 4px 10px;color:#fff6e5;font-size:.9rem;letter-spacing:.04em}
+.sv-bar h2{margin:0;font:600 1.05rem Georgia,"Noto Serif KR",serif;color:#fff6e5;text-shadow:0 1px 6px #0006}
+.sv-bar .sv-sp{flex:1}
+.sv-bar button{border:1px solid #c8ae8a;background:#f5e5cf;color:#44352d;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+.sv-bar button:focus-visible,.spine:focus-visible,.bk-nav button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+
+/* ── 책장 ── */
+.case{position:relative;padding:22px 26px 10px;border-radius:10px;
+  background:linear-gradient(#6b4630,#5a3a27);box-shadow:inset 0 0 0 6px #7b5236,inset 0 0 0 8px #4a2f20,0 24px 70px #0b1d2690}
+.case::before{content:"";position:absolute;inset:8px;border-radius:6px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#0000 0 46px,#ffffff06 46px 48px)}
+.row{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:236px;padding:22px 10px 0;margin-bottom:24px}
+.row::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-14px;height:14px;border-radius:2px;
+  background:linear-gradient(#8a5d3f,#6a452f);box-shadow:0 6px 10px #0005}
+.row-label{position:absolute;right:6px;top:2px;font:500 .72rem system-ui;color:#f1dcc0b0;letter-spacing:.12em}
+.spine{--c:#2f5d6b;--w:56px;--h:200px;position:relative;width:var(--w);height:var(--h);padding:14px 0 30px;border:0;border-radius:3px 3px 2px 2px;cursor:pointer;
+  color:#fff7e6;background:linear-gradient(90deg,#0003 0 3px,#fff2 3px 5px,#0000 5px calc(100% - 6px),#0003 calc(100% - 6px)),var(--c);
+  box-shadow:inset 0 0 0 1px #0002,2px 0 0 #0003;transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s;transform-origin:bottom center}
+.spine:hover,.spine:focus-visible{transform:translateY(-12px)}
+.spine .t{display:block;height:100%;writing-mode:vertical-rl;text-orientation:mixed;font:600 .86rem/1.15 "Noto Serif KR",Georgia,serif;letter-spacing:.06em;
+  overflow:hidden;margin:0 auto;white-space:nowrap}
+.spine .band{position:absolute;left:0;right:0;height:5px;background:#e9c97a;opacity:.9}
+.spine .band.b1{top:8px}.spine .band.b2{bottom:22px}
+.spine .k{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:600 .6rem system-ui;opacity:.85}
+.spine.thin{--w:36px;--h:172px}
+.spine.thin .t{font-size:.7rem}
+.spine .ribbon{position:absolute;top:-4px;right:6px;width:10px;height:40px;background:#d9a441;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.prop{width:16px;height:96px;align-self:flex-end;margin:0 4px;border-radius:3px 10px 0 0;background:linear-gradient(90deg,#b8913f,#e3c06a 45%,#a07a30);box-shadow:inset 0 0 0 1px #6b4f1c66}
+.prop.shell{width:48px;height:32px;margin:0 6px;box-shadow:none;border-radius:50% 50% 8px 8px;background:repeating-linear-gradient(80deg,#f7d7c4 0 6px,#efc0a8 6px 9px)}
+.shelf-hint{margin:2px 4px 0;color:#f6e7cf;font-size:.82rem}
+
+/* ── 책 ── */
+.bk-stage{display:none;flex-direction:column;align-items:center}
+#shelfView.reading .case,#shelfView.reading .shelf-hint{display:none}
+#shelfView.reading .bk-stage{display:flex}
+.book{--pw:min(42vw,calc((100svh - 150px)/1.414),470px);--ph:calc(var(--pw)*1.414);position:relative;width:calc(var(--pw)*2);height:var(--ph);perspective:2200px}
+.book.single{--pw:min(calc(100vw - 48px),calc((100svh - 160px)/1.414),470px);width:var(--pw)}
+.book{touch-action:pan-y;user-select:none}
+.stack{position:absolute;top:0;width:var(--pw);height:100%;background:#e9dcc2}
+.stack.l{left:0;border-radius:8px 2px 2px 8px}.stack.r{right:0;border-radius:2px 8px 8px 2px}
+.book.single .stack.r{left:0;right:auto;border-radius:6px}.book.single .stack.l{display:none}
+.sheet{position:absolute;top:0;width:var(--pw);height:100%;background:#fbf4e4;overflow:hidden;
+  box-shadow:inset 0 0 40px #b89a6a30}
+.sheet.l{left:0;border-radius:8px 2px 2px 8px;box-shadow:inset -18px 0 26px -16px #6b4a2a70,inset 0 0 40px #b89a6a30}
+.sheet.r{right:0;border-radius:2px 8px 8px 2px;box-shadow:inset 18px 0 26px -16px #6b4a2a70,inset 0 0 40px #b89a6a30}
+.book.single .sheet.r{left:0;right:auto;border-radius:6px}
+.book.single .sheet.l{display:none}
+.sheet img{-webkit-user-drag:none;display:block;width:100%;height:100%;object-fit:contain;background:#fff;user-select:none}
+.sheet .blank{width:100%;height:100%;background:repeating-linear-gradient(#0000 0 27px,#d9c9a822 27px 28px)}
+.leaf{position:absolute;top:0;left:50%;width:var(--pw);height:100%;transform-origin:left center;transform-style:preserve-3d;z-index:5;pointer-events:none}
+.book.single .leaf{left:0}
+.leaf>div{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;background:#fbf4e4}
+.leaf .back{transform:rotateY(180deg)}
+.leaf .front::after,.leaf .back::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--sh,0);
+  background:linear-gradient(90deg,#28190a26 0,#28190a00 12%,#fff8e640 48%,#28190a00 64%,#28190a4d 100%)}
+.leaf .back::after{background:linear-gradient(270deg,#28190a26 0,#28190a00 12%,#fff8e640 48%,#28190a00 64%,#28190a4d 100%)}
+/* 넘기는 장이 아래 면에 드리우는 그림자 (--e = 장 끝의 위치) */
+.cast{--e:0%;position:absolute;top:0;width:var(--pw);height:100%;pointer-events:none;opacity:0;z-index:4}
+.cast.r{right:0;background:linear-gradient(90deg,#28190a00 var(--e),#28190a59 var(--e),#28190a00 calc(var(--e) + 28%))}
+.cast.l{left:0;background:linear-gradient(270deg,#28190a00 var(--e),#28190a59 var(--e),#28190a00 calc(var(--e) + 28%))}
+.book.single .cast.r{left:0;right:auto}.book.single .cast.l,.book.single .gutter{display:none}
+/* 가운데 접힌 선 */
+.gutter{position:absolute;top:0;bottom:0;left:calc(50% - 24px);width:48px;pointer-events:none;z-index:3;
+  background:linear-gradient(90deg,#6b4a2a00,#6b4a2a1a 45%,#6b4a2a40 50%,#6b4a2a1a 55%,#6b4a2a00)}
+/* 모서리 들춤 */
+.sheet::before{content:"";position:absolute;bottom:0;width:0;height:0;z-index:3;pointer-events:none;transition:width .2s ease-out,height .2s ease-out;filter:drop-shadow(-1px -1px 2px #0003)}
+.sheet.r::before{right:0;background:linear-gradient(315deg,#1e3a42 0 50%,#d9c9a8 50%,#f6ecd6)}
+.sheet.l::before{left:0;background:linear-gradient(45deg,#1e3a42 0 50%,#d9c9a8 50%,#f6ecd6)}
+.book.peek-r .sheet.r::before,.book.peek-l .sheet.l::before{width:34px;height:34px}
+
+/* 요약 면 */
+.sum{-webkit-user-select:text;user-select:text;height:100%;overflow:hidden;padding:clamp(18px,3.2vw,34px) clamp(16px,3vw,32px);font:clamp(13px,1.35vw,15px)/1.72 system-ui,sans-serif;word-break:keep-all;
+  background:linear-gradient(90deg,#efe2c8 0,#fbf4e4 10px)}
+.sum .kind{margin:0;color:#7a6650;font-size:.78rem;letter-spacing:.08em}
+.sum h3{margin:.35em 0 .5em;font:700 clamp(18px,2.1vw,24px)/1.35 Georgia,"Noto Serif KR",serif;color:#2f3f41}
+.sum h4{margin:1.1em 0 .2em;font-size:.95rem;color:#2f5d6b}
+.sum p{margin:.25em 0 .7em}
+.sum p.cont{margin-top:0}
+.sum>h4:first-child{margin-top:0}
+.sheet.measure{visibility:hidden;pointer-events:none;left:0;right:auto}
+.sum .award{display:inline-block;margin:.2em 0 .6em;padding:4px 9px;border-radius:5px;background:#f6e3b4;color:#6b4a12;font-weight:600;font-size:.85rem}
+.sum .note{color:#7a6650;font-size:.82rem}
+.sum .go{margin-top:.6em;color:#2f5d6b;font-size:.85rem}
+
+/* 표지 */
+.cover{position:absolute;top:0;left:50%;width:var(--pw);height:100%;transform-origin:left center;transform-style:preserve-3d;z-index:6;pointer-events:none}
+.book.single .cover{left:0}
+.cover .face,.cover .inner{position:absolute;inset:0;backface-visibility:hidden;border-radius:2px 10px 10px 2px}
+.cover .face,.flyer.fc{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12%;color:#fff7e6;text-align:center;
+  background:linear-gradient(90deg,#0004 0 10px,#fff2 10px 12px,#0000 12px),repeating-linear-gradient(115deg,#ffffff0d 0 2px,#0000 2px 5px),var(--c,#2f5d6b);box-shadow:inset 0 0 0 9px #e9c97a88}
+.cover .face b,.flyer.fc b{font:700 clamp(17px,2.2vw,26px)/1.35 Georgia,"Noto Serif KR",serif}
+.cover .face small,.flyer.fc small{font-size:.8rem;opacity:.85;letter-spacing:.08em}
+.cover .inner{transform:rotateY(180deg);background:#e9dcc2}
+/* 책장 ↔ 펼침 사이를 날아가는 책 */
+.flyer{position:fixed;z-index:30;margin:0;pointer-events:none;backface-visibility:hidden}
+.spine.flyer{transition:none;transform-origin:50% 50%;box-shadow:0 16px 36px #0b1d2680}
+.flyer.fc{border-radius:2px 10px 10px 2px;box-shadow:inset 0 0 0 9px #e9c97a88,0 18px 40px #0b1d2670}
+.case.pulling .spine:not(.out){filter:brightness(.6) blur(1.5px)}
+.spine.out{z-index:2}
+
+.bk-nav{display:flex;align-items:center;gap:10px;margin-top:12px;color:#fff6e5;font-size:.85rem;flex-wrap:wrap;justify-content:center}
+.bk-nav button,.bk-nav a{border:1px solid #c8ae8a;background:#f5e5cf;color:#44352d;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer;text-decoration:none}
+.bk-nav button:disabled{opacity:.45;cursor:default}
+.bk-nav input[type=range]{width:min(220px,40vw);accent-color:#e9c97a}
+.bk-nav .count{min-width:6.5em;text-align:center;font-variant-numeric:tabular-nums}
+.bk-status{min-height:1.2em;margin:6px 0 0;color:#f6e7cf;font-size:.8rem}
+
+@media (prefers-reduced-motion:reduce){#shelfView[open]{animation:none}.spine,.sheet::before{transition:none}}
+@media (max-width:640px){.row{min-height:190px;gap:4px;padding-top:20px}.spine{--w:44px;--h:160px}.spine.thin{--w:30px;--h:140px}.spine .t{font-size:.76rem}.case{padding:16px 12px 6px}.prop{display:none}}
