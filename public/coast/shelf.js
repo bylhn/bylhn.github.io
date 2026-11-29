@@ -3,7 +3,7 @@
    왼쪽 면에 요약, 오른쪽부터 원본 쪽을 한 장씩 넘긴다. 좁은 화면은 한 면씩.
    본 스크립트(index.html의 메인 스크립트)의 el, modal, records, stage, sound, audioCtx, soundBus를 호출 시점에 쓴다. */
 (function () {
-  const R = 'portfolio/reports/';
+  const R = 'coast/reports/';
   const BOOKS = [
     { id: 'deepfake-av', kind: '학술대회 논문 · 2026.11', short: '딥페이크 음성 탐지', c: '#7a3b3b', award: true,
       dir: 'coast/papers/deepfake/', pages: 12,
