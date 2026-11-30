@@ -133,7 +133,7 @@
 const el = id => document.getElementById(id);
 const film = el('film'), waves = el('waves');
 const places = {intro:'오프닝',landing:'해변',path:'해안길',lookout:'등대 전망대',lab:'별의 연구실',shop:'파도 서점',archive:'등대 기록실',pier:'바다 낚시터',jetty:'바다 잔교',crossing:'서점행 나룻배',island:'서점 섬',stairs:'등대 계단',rest:'바람 쉼터'};
-const contact = {email:'bylhn02@gmail.com',github:'https://github.com/bylhn',blog:''};
+const contact = {email:'bylhn02@gmail.com',github:'https://github.com/bylhn',blog:'https://serenity-sec.tistory.com/'};
 
 const frames=['coast/55afb25c2188.png','coast/143b3c901a56.png','coast/31fc2aa2098e.png','coast/12c7ebd3b78a.png'].map(src=>{const image=new Image();image.src=src;return image});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -753,7 +753,7 @@ function inDoorway(){
   const entry=roomEntry['path>'+stage];
   return entry&&position>=entry[0]-.075&&position<=entry[1]+.075&&depth>=.79;
 }
-let lens=1,lastCameraTime=0,lastMovingTime=-Infinity;
+let lens=1,lastCameraTime=0,lastMovingTime=-Infinity,focusX=null,focusY=null;
 const quietCamera=matchMedia('(prefers-reduced-motion: reduce)');
 function frameScene(moving){
   const world=surface(),w=world.offsetWidth,h=world.offsetHeight,now=performance.now();
@@ -763,7 +763,8 @@ function frameScene(moving){
   if(moving||voyage)lastMovingTime=now;
   const walking=now-lastMovingTime<450;
   const wide=stage==='path';
-  let travelLens=wide?1.62:1.20,lookX=0,lookY=0;
+  // Gentle walking zoom: strong zoom on an already-oversized map hid most of the scene (17% of the width on phones).
+  let travelLens=wide?(innerWidth<700?1.04:1.12):1.06,lookX=0,lookY=0;
   if(voyage&&!quietCamera.matches){
     const reveal=smooth(clamp((voyage.t-1.8)/1.7,0,1));
     const approach=smooth(clamp((voyage.t-8.7)/1.5,0,1));
@@ -775,12 +776,16 @@ function frameScene(moving){
   }
   const targetLens=walking&&!quietCamera.matches?travelLens:1;
   lens=resetCamera||quietCamera.matches?1:lens+(targetLens-lens)*(1-Math.exp(-dt*(walking?2.35:1.5)));
-  const sw=w*lens,sh=h*lens,actorX=position*sw,actorY=depth*sh;
-  const x=clamp(actorX+lookX-innerWidth*(wide?.48:.46),0,Math.max(0,sw-innerWidth));
-  const y=clamp(actorY+lookY-innerHeight*(wide?.57:.78),0,Math.max(0,sh-innerHeight));
+  // Smooth the focus point in unscaled world units, then apply the lens. Smoothing the
+  // scaled pixel offset made the camera trail every zoom change and swept the walker
+  // to the bottom-right edge (feet ~92% down the screen) at the start of each walk.
+  const fx=position*w+lookX/lens,fy=depth*h+lookY/lens;
   const blend=resetCamera||quietCamera.matches?1:1-Math.exp(-dt*5.5);
-  camera=clamp(camera+(x-camera)*blend,0,Math.max(0,sw-innerWidth));
-  camY=clamp(camY+(y-camY)*blend,0,Math.max(0,sh-innerHeight));
+  focusX=focusX===null?fx:focusX+(fx-focusX)*blend;
+  focusY=focusY===null?fy:focusY+(fy-focusY)*blend;
+  const sw=w*lens,sh=h*lens;
+  camera=clamp(focusX*lens-innerWidth*(wide?.48:.46),0,Math.max(0,sw-innerWidth));
+  camY=clamp(focusY*lens-innerHeight*(wide?.57:.78),0,Math.max(0,sh-innerHeight));
   resetCamera=false;
   world.style.transform='translate('+(-camera)+'px,'+(-camY)+'px) scale('+lens+')';
 }
