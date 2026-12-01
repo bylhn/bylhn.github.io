@@ -101,7 +101,7 @@
 #reefVisit button[aria-pressed=true]{background:#f8eccf;color:#254548}
 @media(prefers-reduced-motion:no-preference){#reefVisit[open]{animation:reef-in .42s ease-out}@keyframes reef-in{from{opacity:0}to{opacity:1}}}
 
-</style><link rel="stylesheet" href="coast/shelf.css"><link rel="stylesheet" href="coast/briefing.css">
+</style><link rel="stylesheet" href="coast/shelf.css"><link rel="stylesheet" href="coast/briefing.css"><link rel="stylesheet" href="coast/making.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
 </head><body><main>
 <section class="scene active" id="intro" aria-label="오프닝"><video id="film" playsinline preload="auto" poster="coast/61e515992718.webp" src="coast/6c47b39a98b9.mp4"></video><button id="previewNote" class="plaque" hidden>오프닝 재생</button></section>
@@ -131,6 +131,7 @@
 </main>
 <script src="coast/shelf.js"></script>
 <script src="coast/briefing.js"></script>
+<script src="coast/making.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const film = el('film'), waves = el('waves');
@@ -152,7 +153,8 @@ const shelfFirst={project:'white-hat-ethics',practice:'windows-app-traces',writi
 let currentRecord='';
 function book(key){
   const id=shelfFirst[key]||key,record=records[id];
-  if(window.readerHas?.(id)){openReader(id);return}  // 파도 서점의 글은 책장과 같은 책 펼침으로
+  if(window.readerHas?.(id)){openReader(id);return}
+  if(window.makingHas?.(id)){openMaking(id);return}  // 연구실 제작 노트는 나란히 펼친 창으로  // 파도 서점의 글은 책장과 같은 책 펼침으로
   if(!record)return;
   currentRecord=id;
   const list=el('recordList');
@@ -305,7 +307,7 @@ document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.c
 const routes={
  path:[],
  shop:[['← 섬마을',.40,.69,back],['별의 글 펼치기',.64,.55,()=>book('writing')]],
- lab:[['← 해안길',.08,.70,back],['나는 누구인가',.22,.53,()=>openBriefing()],['책상 · 제작 노트',.53,.59,()=>book('sea-crossing')]],
+ lab:[['← 해안길',.08,.70,back],['나는 누구인가',.22,.53,()=>openBriefing()],['책상 · 제작 노트',.53,.59,()=>openMaking()]],
  archive:[['← 전망대',.10,.72,back],['기록 책장',.62,.54,()=>openShelf()]]
 };
 const indoor=()=>['lab','archive','shop'].includes(stage);
