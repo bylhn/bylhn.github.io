@@ -17,7 +17,10 @@
     { id: 'ntfs-file-times', kind: '과제 보고서 · 2026.04', short: 'MAC Time 분석', c: '#2f5d6b', dir: R + 'r1/', pages: 21 },
     { id: 'windows-app-traces', kind: '과제 보고서 · 2026.05', short: '윈도우 앱 흔적', c: '#4d6b4f', dir: R + 'r2/', pages: 34 },
     { id: 'jpeg-metadata', kind: 'CTF 풀이', short: '메타데이터 플래그', c: '#a8653f', dir: R + 'exiftool/', pages: 5, pdf: R + 'exiftool.pdf' },
-    { id: 'pptx-image', kind: 'CTF 풀이', short: 'PPTX 숨은 이미지', c: '#6d5a7a', dir: R + 'pptx/', pages: 4, pdf: R + encodeURIComponent('pptx내부구조분석.pdf') }
+    { id: 'pptx-image', kind: 'CTF 풀이', short: 'PPTX 숨은 이미지', c: '#6d5a7a', dir: R + 'pptx/', pages: 4, pdf: R + encodeURIComponent('pptx내부구조분석.pdf') },
+    // 책장에 꽂지 않고 펼치기만 하는 책(파도 서점): 왼쪽 = 작가의 말, 오른쪽 = 본문(index.html records)
+    { id: 'reading-traces', kind: '글 · 파도 서점', short: '흔적을 읽는 사람', c: '#b07c6a', pages: 0, solo: true,
+      note: '<h4>작가의 말</h4><p>4년 동안 글과 기록을 써 오며 배운 것은, 한 문장 안에서도 일어난 일과 내 감정을 나누어 적는 법이었다.</p><p>디지털 포렌식을 공부하며 그 습관이 그대로 쓰인다는 걸 알았다. 흔적은 추측보다 먼저 검증할 수 있는 사실로 읽어야 하고, 왜곡 없이 남긴 기록은 부당함 앞에 선 사람에게 버틸 힘이 된다.</p><p>이어지는 글은 그 생각이 처음 시작된 자리에 대한 짧은 기록이다.</p>' }
   ];
   const byId = Object.fromEntries(BOOKS.map(b => [b.id, b]));
   const $ = (s, r = document) => r.querySelector(s);
@@ -65,7 +68,7 @@
 
   function rec(id) { try { return records[id]; } catch { return null; } }
   function titleOf(b) { return b.title || rec(b.id)?.title || b.short; }
-  function bodyOf(b) { return b.body || (rec(b.id)?.body || '').replaceAll('<h2>', '<h4>').replaceAll('</h2>', '</h4>'); }
+  function bodyOf(b) { return b.body || (b.note ? b.note + '<hr class="pb">' : '') + (rec(b.id)?.body || '').replaceAll('<h2>', '<h4>').replaceAll('</h2>', '</h4>'); }
 
   // ── 소리: 마을 소리 설정을 따르는 짧은 종이 소리 ──
   function paper() {
@@ -84,11 +87,14 @@
   function zoomTo(on) {
     const scene = document.getElementById('path');
     if (!scene || reduce.matches) return Promise.resolve();
-    const spot = [...document.querySelectorAll('#spots .hot')].find(h => h.textContent === '기록 책장');
+    const label = dlg.classList.contains('solo') ? '별의 글 펼치기' : '기록 책장';
+    const spot = [...document.querySelectorAll('#spots .hot')].find(h => h.textContent === label);
     const r = scene.getBoundingClientRect();
     let ox = r.width * .62, oy = r.height * .5;
     if (spot) { const s = spot.getBoundingClientRect(); ox = s.left + s.width / 2 - r.left; oy = s.bottom - r.top; }
     scene.style.transformOrigin = ox + 'px ' + oy + 'px';
+    // 앞서 확대한 애니메이션(fill: forwards)을 지워야 닫은 뒤 방이 1.75배로 굳지 않는다
+    scene.getAnimations().forEach(x => x.cancel());
     const frames = [{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.75)', filter: 'brightness(.8)' }];
     const a = scene.animate(on ? frames : frames.reverse(), { duration: 520, easing: 'cubic-bezier(.45,.05,.2,1)', fill: on ? 'forwards' : 'none' });
     return a.finished.catch(() => { });
@@ -159,6 +165,7 @@
       return r;
     }
     for (let blk of [...src.children]) {
+      if (blk.classList.contains('pb')) { if (box.children.length) flush(); continue; }  // 쪽 나눔 표시: 다음 글은 새 쪽에서
       for (let guard = 0; guard < 40; guard++) {
         box.appendChild(blk);
         if (fits()) break;
@@ -424,6 +431,7 @@
   }
   async function putBack() {
     if (busy || !book) return;
+    if (book.solo) { dlg.close(); return; }
     const s = spineEl, b = book;
     if (!s || reduce.matches) return toShelf();
     const g = ++gen; busy = true; clearPeek();
@@ -451,7 +459,16 @@
     if (!noFocus) (spineEl || dlg.querySelector('.spine')).focus({ preventScroll: true });
   }
 
-  window.shelfHas = id => Object.hasOwn(byId, id);
+  window.shelfHas = id => Object.hasOwn(byId, id) && !byId[id].solo;
+  window.readerHas = id => !!byId[id]?.solo;
+  // 파도 서점: 책장 없이 같은 책 펼침 연출로 바로 연다
+  window.openReader = async function (id) {
+    if (!byId[id]?.solo) return;
+    dlg.classList.add('solo');
+    if (!dlg.open) { await zoomTo(true); modal('shelfView'); }
+    openBook(id);
+    $('#svBack', dlg).hidden = true;
+  };
   window.openShelf = async function (id) {
     if (!dlg.open) {
       await zoomTo(true);
@@ -481,8 +498,10 @@
     dlg.querySelectorAll('.flyer').forEach(x => x.remove());
     caseEl.classList.remove('pulling');
     dlg.querySelectorAll('.spine').forEach(x => { x.style.visibility = ''; x.classList.remove('out'); x.getAnimations().forEach(a => a.cancel()); });
-    try { if (location.hash.startsWith('#record/')) history.replaceState(null, '', '#room/archive'); } catch { }
+    const room = dlg.classList.contains('solo') ? '#room/shop' : '#room/archive';
+    try { if (location.hash.startsWith('#record/')) history.replaceState(null, '', room); } catch { }
     zoomTo(false);
+    dlg.classList.remove('solo');
     try { actor().focus({ preventScroll: true }); } catch { }
   });
   addEventListener('resize', () => {
