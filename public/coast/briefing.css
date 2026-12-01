@@ -160,3 +160,34 @@
 .bf-in{height:100%}
 @media (max-width:767px){.bf-panel{flex:none;height:auto;overflow:visible}.bf-in{height:auto}}
 @media (max-width:767px){.bf-board{inset:0;top:0;width:100%;height:100%}.bf-in{padding:18px 16px 10px}}
+
+/* ── 발표용 보강: 수상·보고서 카운터 강조, 대표 연구 카드 ── */
+.bf-stat.lead{border-color:#c9b58f;background:linear-gradient(160deg,#fffdf7,#f6efe0);box-shadow:inset 3px 0 0 var(--accent)}
+.bf-stat .k b{color:var(--ink);font-weight:650}
+.bf-stat .v span{white-space:nowrap}
+.bf-flag{position:relative;margin:8px 0 12px;padding:12px 16px 12px 18px;border:1px solid #d9c08e;border-radius:9px;
+  background:linear-gradient(155deg,#fff8e8,#f7ecd6);box-shadow:inset 4px 0 0 var(--c-lead),0 6px 16px #6b4a2a1a}
+.bf-flag header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:8px}
+.bf-flag header b{font:700 1rem/1.45 var(--serif)}
+.bf-badge{font:700 .7rem/1 var(--sans);letter-spacing:.06em;color:#fff;background:var(--c-lead);border-radius:99px;padding:4px 9px;white-space:nowrap}
+.bf-pmp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;margin:0}
+.bf-pmp div{min-width:0}
+.bf-pmp dt{font:700 .72rem/1 var(--sans);letter-spacing:.08em;color:var(--c-lead);margin-bottom:4px}
+.bf-pmp dd{margin:0;font-size:.86rem;line-height:1.55;color:var(--ink)}
+.bf-flag-go{display:inline-block;margin-top:8px;font:600 .84rem var(--sans);color:var(--ink)}
+@media (max-height:720px) and (min-width:768px){
+  .bf-flag{padding:9px 14px 9px 16px;margin:6px 0 8px}.bf-flag header{margin-bottom:5px}.bf-flag header b{font-size:.92rem}
+  .bf-pmp dd{font-size:.8rem;line-height:1.45}.bf-flag-go{margin-top:5px;font-size:.8rem}
+}
+@media (max-width:767px){.bf-pmp{grid-template-columns:1fr}}
+/* 아주 낮은 화면(1366×768 노트북 125% 배율 등, 높이 560px 이하) */
+@media (max-height:560px) and (min-width:768px){
+  .bf-bar{padding:7px 14px 6px 20px}.bf-bar h2 small{margin-bottom:3px}
+  .bf-in{padding:10px 34px 12px}
+  .bf-in h3{font-size:1.04rem}.bf-in h3 small{margin-bottom:4px}
+  .bf-sub{margin-bottom:6px}
+  .bf-flag{padding:7px 12px 7px 14px;margin:4px 0 6px}.bf-flag header{margin-bottom:3px}
+  .bf-pmp{gap:4px 12px}.bf-pmp dt{margin-bottom:2px}.bf-pmp dd{font-size:.76rem;line-height:1.4}.bf-flag-go{margin-top:3px}
+  .bf-table th,.bf-table td{padding:4px 8px;font-size:.8rem;line-height:1.45}
+  .bf-card{padding:7px 10px}.bf-stat{padding:8px 10px}.bf-stat .v{font-size:1.5rem}.bf-stat .k{margin-top:4px;font-size:.78rem}
+}

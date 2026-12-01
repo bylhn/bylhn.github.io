@@ -17,10 +17,7 @@
     { id: 'ntfs-file-times', kind: '과제 보고서 · 2026.04', short: 'MAC Time 분석', c: '#2f5d6b', dir: R + 'r1/', pages: 21 },
     { id: 'windows-app-traces', kind: '과제 보고서 · 2026.05', short: '윈도우 앱 흔적', c: '#4d6b4f', dir: R + 'r2/', pages: 34 },
     { id: 'jpeg-metadata', kind: 'CTF 풀이', short: '메타데이터 플래그', c: '#a8653f', dir: R + 'exiftool/', pages: 5, pdf: R + 'exiftool.pdf' },
-    { id: 'pptx-image', kind: 'CTF 풀이', short: 'PPTX 숨은 이미지', c: '#6d5a7a', dir: R + 'pptx/', pages: 4, pdf: R + encodeURIComponent('pptx내부구조분석.pdf') },
-    { id: 'activities', kind: '기록', short: '경험과 활동', c: '#8a7a5c', thin: true, pages: 0 },
-    { id: 'reading-traces', kind: '글', short: '흔적을 읽는 사람', c: '#b07c6a', thin: true, pages: 0 },
-    { id: 'sea-crossing', kind: '제작 기록', short: '서점에 가는 길', c: '#5f8a8f', thin: true, pages: 0 }
+    { id: 'pptx-image', kind: 'CTF 풀이', short: 'PPTX 숨은 이미지', c: '#6d5a7a', dir: R + 'pptx/', pages: 4, pdf: R + encodeURIComponent('pptx내부구조분석.pdf') }
   ];
   const byId = Object.fromEntries(BOOKS.map(b => [b.id, b]));
   const $ = (s, r = document) => r.querySelector(s);
@@ -44,8 +41,8 @@
 
   // 책장: 위 칸 = 논문·보고서, 아래 칸 = CTF·얇은 책
   const caseEl = $('.case', dlg);
-  const rows = [['deepfake-av', 'white-hat-ethics', 'ntfs-file-times', 'windows-app-traces'], ['jpeg-metadata', 'pptx-image', 'activities', 'reading-traces', 'sea-crossing']];
-  const labels = ['논문 · 보고서', '풀이 · 기록'];
+  const rows = [['deepfake-av', 'white-hat-ethics', 'ntfs-file-times', 'windows-app-traces'], ['jpeg-metadata', 'pptx-image']];
+  const labels = ['논문 · 보고서', 'CTF 풀이'];
   rows.forEach((ids, i) => {
     const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<span class="row-label">' + labels[i] + '</span>';

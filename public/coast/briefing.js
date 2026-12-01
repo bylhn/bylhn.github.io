@@ -46,12 +46,12 @@
 
     <section class="bf-panel" aria-label="숫자와 성향">
       <h3><small>EFFORT IN NUMBERS · 2026년 12월 기준</small>숫자로 보는 꾸준함</h3>
-      <p class="bf-sub">형용사 대신, 실제로 해 온 일의 양과 모습으로 적었습니다.</p>
+      <p class="bf-sub">검증할 수 있는 결과부터, 그다음 꾸준함의 양과 모습을 적었습니다.</p>
       <div class="bf-stats">
-        <div class="bf-stat"><div class="v" data-count="619">619<span>편</span></div><span class="k">4년간 SNS에 남긴 글·기록</span></div>
-        <div class="bf-stat"><div class="v" data-count="59">59<span>편</span></div><span class="k"><a href="https://serenity-sec.tistory.com/" target="_blank" rel="noopener noreferrer">기술 블로그</a> 글</span></div>
-        <div class="bf-stat"><div class="v" data-count="79">79<span>쪽</span></div><span class="k">공개한 보고서·논문 6편의 원문 분량</span></div>
-        <div class="bf-stat"><div class="v" data-count="52">52<span>회</span></div><span class="k"><a href="https://bylhn.dev/">Desktop Planner</a> 다운로드 · 직접 만들어 무료 배포</span></div>
+        <div class="bf-stat lead"><div class="v" data-count="1">1<span>회</span></div><span class="k"><b>학술대회 수상</b><br>2026 한국디지털포렌식학회장상(팀)</span></div>
+        <div class="bf-stat lead"><div class="v" data-count="6">6<span>편 · 79p</span></div><span class="k"><b>포렌식 보고서·논문</b><br>원문을 <a href="#room/archive" data-archive>기록 책장</a>에 공개</span></div>
+        <div class="bf-stat"><div class="v" data-count="678">678<span>편</span></div><span class="k"><b>기술·기록 아카이브</b><br><a href="https://serenity-sec.tistory.com/" target="_blank" rel="noopener noreferrer">블로그</a> 59 · SNS 619</span></div>
+        <div class="bf-stat"><div class="v" data-count="52">52<span>회</span></div><span class="k"><b>배포 앱 다운로드</b><br><a href="https://bylhn.dev/">Desktop Planner</a> · 무료 배포</span></div>
       </div>
       <div class="bf-three" aria-label="성향">
         <div class="bf-card"><h4>쓰는 사람</h4><p>4년 동안 글과 기록을 619편 남겼습니다. 감정을 글로 정리하다 보니 사실과 해석을 나누는 눈이 생겼습니다.</p></div>
@@ -62,14 +62,21 @@
 
     <section class="bf-panel" aria-label="강점과 근거">
       <h3><small>STRENGTHS → EVIDENCE</small>강점과 그 근거</h3>
-      <p class="bf-sub">자기 평가 점수 대신, 강점마다 확인할 수 있는 결과물을 붙였습니다.</p>
+      <article class="bf-flag" aria-label="대표 연구 · 수상작">
+        <header><span class="bf-badge">대표 연구 · 수상작</span><b>오디오-비주얼 간 불일치 분석을 통한 딥페이크 영상 내 음성 조작 구간 탐지</b></header>
+        <dl class="bf-pmp">
+          <div><dt>문제</dt><dd>딥페이크 영상 속에서 음성만 조작된 구간 찾기</dd></div>
+          <div><dt>방법</dt><dd>소리와 영상 사이의 불일치를 분석해 조작 구간을 짚어 냄</dd></div>
+          <div><dt>근거</dt><dd>2026 한국디지털포렌식학회장상(팀) · 12쪽 논문 · 제3저자, 데이터세트 제작 담당</dd></div>
+        </dl>
+        <a class="bf-flag-go" href="#record/deepfake-av" data-record="deepfake-av">기록 책장에서 논문 열기 →</a>
+      </article>
       <table class="bf-table">
         <thead><tr><th scope="col">강점</th><th scope="col">근거가 되는 결과물</th></tr></thead>
         <tbody>
-          <tr><th scope="row">멀티미디어 진위 검증</th><td><a href="#record/deepfake-av" data-record="deepfake-av">오디오·비주얼 딥페이크 탐지 논문</a> — 2026 (사)한국디지털포렌식학회 동계학술대회 학회장상(팀), 제3저자 · 데이터세트 제작 담당</td></tr>
-          <tr><th scope="row">파일 내부 구조·메타데이터 분석</th><td><a href="${R}jpeg-metadata.html">JPEG 메타데이터 CTF</a> (ExifTool) · <a href="${R}pptx-image.html">PPTX 숨은 이미지 CTF</a> (file · xxd · zip)</td></tr>
-          <tr><th scope="row">아티팩트 교차 분석</th><td><a href="${R}windows-app-traces.html">윈도우 앱 사용 흔적 보고서</a> (34쪽, Prefetch·MRU·Jump List·SQLite) · <a href="${R}ntfs-file-times.html">NTFS MAC Time 보고서</a> (21쪽)</td></tr>
-          <tr><th scope="row">읽히는 문서로 정리하기</th><td>인턴 온보딩 안내서·사내 버스 안내표가 실제 사내 문서로 채택 · 기술 블로그 59편</td></tr>
+          <tr><th scope="row">아티팩트 교차 검증·행위 재구성</th><td><a href="${R}ntfs-file-times.html">NTFS MAC Time 보고서</a> (21쪽) — 파일 행위별 타임스탬프 변화 실측 · <a href="${R}windows-app-traces.html">윈도우 앱 사용 흔적 보고서</a> (34쪽) — Prefetch·MRU·Jump List·SQLite 교차 분석</td></tr>
+          <tr><th scope="row">바이너리·메타데이터 무결성 점검</th><td><a href="${R}jpeg-metadata.html">JPEG 메타데이터 CTF</a> — ExifTool로 메타데이터 속 숨은 데이터 식별 · <a href="${R}pptx-image.html">PPTX 숨은 이미지 CTF</a> — 파일 시그니처(file·xxd) 확인, zip 내부 구조에서 이미지 추출</td></tr>
+          <tr><th scope="row">재현 가능한 증거 보고</th><td>실험 환경(OS 빌드·장치)·도구 버전·절차를 남긴 보고서 2편 · 인턴 온보딩 안내서가 실제 사내 문서로 채택</td></tr>
           <tr><th scope="row">조율과 리더십</th><td>KUCIS 대표운영진(충청권역 대표) · 책갈피 독서동아리 회장</td></tr>
           <tr><th scope="row">현장에서 사람을 돕는 준비</th><td>간호조무사 자격 취득 · 디지털포렌식전문가 2급 필기 합격(실기 준비 중)</td></tr>
         </tbody>
@@ -311,7 +318,7 @@
     played.add(i);
     if (reduce.matches) return;
     const p = panels[i];
-    p.querySelectorAll('.bf-card,.bf-stat,.bf-dream,.bf-table tbody tr').forEach((n, k) =>
+    p.querySelectorAll('.bf-card,.bf-stat,.bf-dream,.bf-flag,.bf-table tbody tr').forEach((n, k) =>
       n.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 80 + k * 55, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
     if (i === 1) p.querySelectorAll('[data-count]').forEach(v => {
       const n = +v.dataset.count, unit = v.querySelector('span').outerHTML, t0 = performance.now();
