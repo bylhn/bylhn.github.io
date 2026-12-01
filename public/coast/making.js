@@ -32,7 +32,7 @@
   dlg.innerHTML = `<div class="mk-dim"></div>
   <div class="mk-bar"><h2 id="mkTitle"><small>LAB DESK · 제작 노트</small>별의 연구실 · 책상</h2><span class="sp"></span>
     <button type="button" id="mkBack" hidden>← 나란히 보기</button><button type="button" id="mkClose">닫기 ×</button></div>
-  <div class="mk-stage">${NOTES.map((n, i) => `
+  <div class="mk-stage"><div class="mk-row">${NOTES.map((n, i) => `
     <article class="mk-card" tabindex="0" data-i="${i}" aria-label="${n.title} — 눌러서 가까이 보기">
       <div class="mk-win"><i></i><span>${n.win}</span><em>${n.tag}</em></div>
       <div class="mk-body">
@@ -42,7 +42,7 @@
         <p class="mk-hint">눌러서 가까이 보기</p>
       </div>
     </article>`).join('')}
-  </div>`;
+  </div></div>`;
   document.querySelector('main').after(dlg);
 
   const $ = s => dlg.querySelector(s);
@@ -96,7 +96,7 @@
   // 바깥(어두운 방, 빈 무대)을 누르면: 가까이 보던 중이면 나란히로, 아니면 닫기
   const outside = () => (focused >= 0 ? unfocus() : closeMaking());
   $('.mk-dim').addEventListener('click', outside);
-  stage.addEventListener('click', e => { if (e.target === stage) outside(); });
+  stage.addEventListener('click', e => { if (e.target === stage || e.target.classList.contains('mk-row')) outside(); });
   back.onclick = () => unfocus();
   $('#mkClose').onclick = () => closeMaking();
   dlg.addEventListener('cancel', e => { e.preventDefault(); outside(); });
