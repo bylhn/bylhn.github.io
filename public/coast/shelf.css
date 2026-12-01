@@ -114,3 +114,42 @@
 
 @media (prefers-reduced-motion:reduce){#shelfView[open]{animation:none}.spine,.sheet::before{transition:none}}
 @media (max-width:640px){.row{min-height:190px;gap:4px;padding-top:20px}.spine{--w:44px;--h:160px}.spine.thin{--w:30px;--h:140px}.spine .t{font-size:.76rem}.case{padding:16px 12px 6px}.prop{display:none}}
+
+/* ── 방 그림과 어울리게: 등불 조명·나뭇결·천 질감 (크기는 바꾸지 않음 — 꺼내기 애니메이션이 크기를 잰다) ── */
+.case{
+  background:
+    radial-gradient(70% 55% at 62% -8%,#ffcf8a40,#0000 70%),                 /* 위쪽 등불의 따뜻한 빛 */
+    repeating-linear-gradient(91deg,#0000 0 7px,#2a170b14 7px 8px,#0000 8px 19px,#ffffff08 19px 20px),
+    repeating-linear-gradient(89deg,#0000 0 31px,#1d0f0718 31px 33px),       /* 나뭇결 */
+    linear-gradient(#5a3a27,#3f2819);
+  box-shadow:inset 0 0 0 6px #6e4930,inset 0 0 0 7px #8a603f55,inset 0 0 0 9px #2e1c12,inset 0 10px 30px #0007,0 24px 70px #0b1d2690}
+.case::before{background:linear-gradient(90deg,#0004,#0000 12%,#0000 88%,#0004)}  /* 양옆 판자 그늘 */
+.row::before{content:"";position:absolute;left:-14px;right:-14px;top:0;height:28px;pointer-events:none;
+  background:linear-gradient(#0006,#0000)}                                  /* 위 선반이 드리우는 그림자 */
+.row::after{height:15px;bottom:-15px;
+  background:linear-gradient(#b07f57 0 2px,#8a5d3f 2px 5px,#6a452f 5px 11px,#4d3121);
+  box-shadow:0 7px 10px #0006,inset 0 -1px 0 #0004}
+.row-label{color:#f1dcc099;text-shadow:0 1px 0 #0006}
+.spine{
+  --tone:color-mix(in oklab,var(--c) 80%,#3a2516);                          /* 채도를 방 조명 쪽으로 눌러 준다 */
+  color:#f4e6c6;
+  background:
+    linear-gradient(90deg,#0000004d 0,#0000 9%,#ffffff26 22%,#ffffff0d 34%,#0000 55%,#00000033 86%,#00000059 100%),  /* 둥근 책등 */
+    linear-gradient(#ffd9a01f,#0000 30%,#0000 78%,#0000002e),               /* 위에서 오는 빛, 아래 그늘 */
+    repeating-linear-gradient(0deg,#ffffff07 0 1px,#0000 1px 3px),
+    repeating-linear-gradient(90deg,#00000009 0 1px,#0000 1px 3px),          /* 천 질감 */
+    var(--tone);
+  box-shadow:inset 0 0 0 1px #00000038,inset 0 1px 0 #ffe7bf22,2px 0 0 #0000004d,0 2px 3px #0005;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),filter .32s,box-shadow .32s}
+.spine::after{content:"";position:absolute;left:8%;right:8%;bottom:-3px;height:6px;border-radius:50%;background:#000;opacity:.45;filter:blur(3px);z-index:-1;transition:opacity .32s,transform .32s}
+.spine:hover,.spine:focus-visible{transform:translateY(-8px);filter:brightness(1.07) saturate(1.05);
+  box-shadow:inset 0 0 0 1px #00000038,inset 1px 0 0 #ffe2b066,inset 0 1px 0 #ffe7bf40,2px 0 0 #0000004d,0 12px 16px -6px #000a}
+.spine:hover::after,.spine:focus-visible::after{opacity:.22;transform:translateY(8px) scaleX(.85)}
+.spine .t{text-shadow:0 1px 0 #00000059,0 0 1px #0004;color:#f6e8c8}
+.spine .band{height:4px;opacity:1;background:linear-gradient(90deg,#9c7a37,#f0d58c 35%,#c9a24f 60%,#8a6a2c);box-shadow:0 1px 0 #0004}
+.spine .k{color:#f1e1bd;opacity:.8}
+.spine .ribbon{background:linear-gradient(90deg,#b8862f,#e2b65a,#b8862f);filter:drop-shadow(0 2px 1px #0005)}
+.prop{background:linear-gradient(90deg,#7d5f26,#d9b462 40%,#f1d68f 52%,#a8822f 70%,#6e5220);box-shadow:inset 0 0 0 1px #4f3a1466,0 2px 3px #0005}
+.prop.shell{background:radial-gradient(ellipse at 50% 120%,#0000 40%,#00000014),repeating-linear-gradient(80deg,#f2d2bf 0 6px,#e5b59c 6px 9px);filter:brightness(.92) sepia(.15);box-shadow:0 2px 3px #0004}
+.case.pulling .spine:not(.out){filter:brightness(.55) blur(1.5px)}
+@media (prefers-reduced-motion:reduce){.spine::after{transition:none}}
