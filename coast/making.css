@@ -1,0 +1,70 @@
+/* 연구실 가운데 책상 · 제작 노트 — 노트북의 Mission Control처럼 나란히 펼친 창 */
+#makingView{
+  --paper:#fbf6ea;--line:#dccdb0;--wood:#826b59;--ink:#2e2925;--ink-2:#6b5f55;--accent:#4f7a99;
+  --serif:'Noto Serif KR',Georgia,serif;--sans:'Pretendard Variable',Pretendard,system-ui,sans-serif;
+  position:fixed;inset:0;width:100vw;height:100svh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;overflow:hidden;color:var(--ink);font:400 15px/1.65 var(--sans);word-break:keep-all;overflow-wrap:break-word}
+#makingView::backdrop{background:transparent;backdrop-filter:none}
+.mk-dim{position:absolute;inset:0;background:radial-gradient(circle at var(--sx,53%) var(--sy,60%),#0d1d2455,#0d1d24b8 60%);backdrop-filter:blur(2px);cursor:pointer}
+.mk-bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 20px 0;pointer-events:none;z-index:3}
+.mk-bar h2{margin:0;font:700 1.02rem/1.3 var(--serif);color:#fff6e5;text-shadow:0 1px 6px #0007}
+.mk-bar h2 small{display:block;font:600 .68rem/1 var(--sans);letter-spacing:.14em;color:#e9dcc2;margin-bottom:5px}
+.mk-bar .sp{flex:1}
+.mk-bar button{pointer-events:auto;border:1px solid #c8ae8a;background:#f5e5cf;color:#44352d;border-radius:6px;padding:6px 11px;font:600 .85rem var(--sans);cursor:pointer}
+.mk-bar button[hidden]{display:none}
+#makingView button:focus-visible,#makingView a:focus-visible,.mk-card:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+
+.mk-stage{position:absolute;inset:64px 0 22px;display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,36px);padding:0 24px;pointer-events:none}
+.mk-card,.mk-hole{flex:0 0 auto;width:min(460px,calc((100vw - 110px)/2));max-height:100%}
+.mk-hole{visibility:hidden}
+.mk-card{position:relative;display:flex;flex-direction:column;pointer-events:auto;cursor:zoom-in;text-align:left;
+  background:linear-gradient(170deg,#fffaf0,#f4ebd8);border:1px solid #c9b58f;border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 0 #fff9 inset,0 18px 46px #06121880;transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,opacity .3s,filter .3s}
+.mk-card:hover{transform:translateY(-4px);box-shadow:0 1px 0 #fff9 inset,0 26px 56px #061218a0}
+/* 창 제목줄 */
+.mk-win{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:#efe4cc;font:600 .78rem var(--sans);color:var(--ink-2)}
+.mk-win i{width:10px;height:10px;border-radius:50%;background:#d8c6a4;box-shadow:16px 0 0 #d8c6a4,32px 0 0 #d8c6a4;margin-right:38px}
+.mk-win span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-win em{font-style:normal;font-size:.72rem;color:var(--accent)}
+.mk-body{padding:16px 20px 18px;min-height:0}
+.mk-kind{font:600 .7rem/1 var(--sans);letter-spacing:.12em;color:var(--accent);margin:0 0 7px}
+.mk-card h3{font:700 1.18rem/1.4 var(--serif);margin:0 0 4px}
+.mk-meta{margin:0 0 12px;color:var(--ink-2);font-size:.84rem}
+.mk-card h4{font:700 .78rem/1 var(--sans);letter-spacing:.06em;color:#9a6a3a;margin:12px 0 5px}
+.mk-card p{margin:0 0 6px}
+.mk-card ul{margin:0;padding-left:1.1em}
+.mk-card li{margin:2px 0}
+.mk-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mk-links a{font:600 .82rem var(--sans);color:#44352d;text-decoration:none;border:1px solid #c8ae8a;background:#fff4df;border-radius:99px;padding:3px 11px}
+.mk-links a:hover{background:#f5e5cf}
+.mk-hint{margin-top:10px;font-size:.76rem;color:var(--ink-2)}
+.mk-full{display:none}
+/* 가까이 보기 */
+.mk-card.focus{position:absolute;left:50%;top:50%;width:min(940px,calc(100vw - 48px));max-height:calc(100svh - 96px);
+  transform:translate(-50%,-50%);cursor:default;z-index:2;box-shadow:0 1px 0 #fff9 inset,0 30px 80px #061218b0}
+.mk-card.focus:hover{transform:translate(-50%,-50%)}
+.mk-card.focus .mk-sum{display:none}
+.mk-card.focus .mk-full{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}
+.mk-card.focus .mk-hint{display:none}
+.mk-card.away{opacity:.38;filter:saturate(.6) blur(1px);transform:scale(.92)}
+.mk-card.away:hover{transform:scale(.94)}
+
+/* 낮은 화면 */
+@media (max-height:620px) and (min-width:768px){
+  #makingView{font-size:14px;line-height:1.55}
+  .mk-stage{inset:56px 0 14px}
+  .mk-body{padding:12px 16px 14px}
+  .mk-card h3{font-size:1.05rem}.mk-meta{margin-bottom:8px}.mk-card h4{margin:9px 0 4px}
+  .mk-links{margin-top:9px}
+}
+/* 좁은 화면: 가로로 넘기는 창 */
+@media (max-width:767px){
+  .mk-stage{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 8vw;gap:14px;pointer-events:auto;scrollbar-width:none}
+  .mk-stage::-webkit-scrollbar{display:none}
+  .mk-card,.mk-hole{width:84vw;scroll-snap-align:center}
+  .mk-card.focus{position:fixed;left:3vw;right:3vw;top:62px;bottom:14px;width:auto;max-height:none;transform:none;overflow-y:auto}
+  .mk-card.focus:hover{transform:none}
+  .mk-card.focus .mk-full{grid-template-columns:1fr}
+  .mk-card.away{opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.mk-card{transition:none}}
