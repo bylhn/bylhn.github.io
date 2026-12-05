@@ -122,7 +122,7 @@
 </head><body><main>
 <section class="scene active" id="intro" aria-label="오프닝"><video id="film" playsinline preload="auto" poster="coast/star-beach-start.webp" src="coast/star-beach-opening.mp4"></video><button id="previewNote" class="plaque" hidden>오프닝 재생</button></section>
 <section class="scene" id="landing" aria-label="해변" hidden><canvas id="beachStep" width="1280" height="720" hidden aria-hidden="true"></canvas><div class="sign"><h1>BYLHN</h1><button class="plaque" id="enter">Portfolio</button><a class="plaque" id="profileFirst" href="#profile">프로필 먼저 보기</a></div></section>
-<section class="scene" id="path" aria-label="해안길" hidden><div class="world" id="world"><canvas id="boat" width="156" height="54" hidden aria-hidden="true"></canvas><div id="spots"></div><svg id="tackle" viewBox="0 0 1000 560" preserveAspectRatio="none" hidden aria-hidden="true"></svg><img class="actor" id="walker" src="coast/byeol-step1.png" alt="픽셀 빌른" draggable="false" tabindex="0" role="button" aria-label="빌른에게 인사하기"><span id="moodFx" aria-hidden="true"></span></div><div class="legacy-map" hidden>해안길 · 미니맵<svg viewBox="0 0 120 26" aria-hidden="true"><path d="M4 20 Q40 21 61 13 T113 6" fill="none" stroke="#948653" stroke-width="3"/><path d="M99 10V4l5-3 5 3v6z" fill="#b8624b"/><circle id="pin" r="4" fill="#cb4e4e" stroke="#fff4db"/></svg></div></section><button id="catchAction" class="plaque" hidden></button><div class="keys" id="controls" hidden><button id="left" aria-label="왼쪽으로 걷기">←</button><button id="up" aria-label="위로 걷기">↑</button><button id="down" aria-label="정면으로 걷기">↓</button><button id="hop" aria-label="폴짝 뛰기">↥</button><button id="right" aria-label="오른쪽으로 걷기">→</button></div>
+<section class="scene" id="path" aria-label="해안길" hidden><div class="world" id="world"><canvas id="boat" width="156" height="54" hidden aria-hidden="true"></canvas><div id="spots"></div><svg id="tackle" viewBox="0 0 1000 560" preserveAspectRatio="none" hidden aria-hidden="true"></svg><img class="actor" id="walker" src="coast/byeol-idle.png" alt="픽셀 빌른" draggable="false" tabindex="0" role="button" aria-label="빌른에게 인사하기"><span id="moodFx" aria-hidden="true"></span></div><div class="legacy-map" hidden>해안길 · 미니맵<svg viewBox="0 0 120 26" aria-hidden="true"><path d="M4 20 Q40 21 61 13 T113 6" fill="none" stroke="#948653" stroke-width="3"/><path d="M99 10V4l5-3 5 3v6z" fill="#b8624b"/><circle id="pin" r="4" fill="#cb4e4e" stroke="#fff4db"/></svg></div></section><button id="catchAction" class="plaque" hidden></button><div class="keys" id="controls" hidden><button id="left" aria-label="왼쪽으로 걷기">←</button><button id="up" aria-label="위로 걷기">↑</button><button id="down" aria-label="정면으로 걷기">↓</button><button id="hop" aria-label="폴짝 뛰기">↥</button><button id="right" aria-label="오른쪽으로 걷기">→</button></div>
 <div class="nav"><button id="back" hidden>← 돌아가기</button><span class="location" id="loc" hidden></span><a id="profile" href="#profile" title="나는 누구인가 — 게임 없이 바로 보기">프로필 바로 보기</a><button id="helpButton" aria-label="사용 방법" title="사용 방법">?</button><button id="sound" aria-label="소리 켜기" title="소리 켜기" aria-pressed="false"></button><button id="skip">건너뛰기</button></div>
 <aside id="atlas" hidden aria-label="현재 위치 미니맵"><div><b>해안 지도</b><small id="mapLocation"></small></div>
 <button id="mapOpen" aria-label="해안 마을 전체 지도 열기"><svg viewBox="0 0 100 65" preserveAspectRatio="none" aria-hidden="true"><circle id="mapDot" r="2.3" stroke="white" stroke-width="1" fill="#d24b38"/></svg></button></aside>
@@ -148,6 +148,7 @@
 <script src="coast/shelf.js"></script>
 <script src="coast/briefing.js"></script>
 <script src="coast/making.js"></script>
+<script src="coast/gait.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const film = el('film'), waves = el('waves');
@@ -160,7 +161,7 @@ const isWorld=()=>Object.hasOwn(routes,stage);
 const surface=()=>el('world');
 const actor=()=>el('walker');
 const openDialog=()=>document.querySelector('dialog[open]');
-let stage='intro', position=.16, depth=.86, facing=1, goal=null, walkTime=0, jumpTime=-1, last=0, sound=true;
+let stage='intro', position=.16, depth=.86, facing=1, goal=null, jumpTime=-1, last=0, sound=true;
 let held=new Set(),previousPose='',camera=0;
 function stop(){held.clear();goal=null;mapTrail=[];mapAction=null}
 function modal(id){stop();if(!el(id).open)el(id).showModal()}
@@ -258,7 +259,7 @@ function show(name,x=.16){
   }
   if(name!=='intro')film.pause();
   if(name!=='path'){resetCamera=true;resizeMap();mapFront.hidden=true;applyRoomDepth();el('spots').hidden=false;el('back').disabled=false}
-  finishCast(); frontFacing=false;el('world').className='world '+name;if(name==='path')enterMap(origin);else el('boat').hidden=true;
+  finishCast(); resetGait();el('world').className='world '+name;if(name==='path')enterMap(origin);else el('boat').hidden=true;
   renderStops();
   for(const id of ['controls','atlas','loc','back'])el(id).hidden=!isWorld();
   el('links').hidden=name==='intro';el('skip').hidden=name!=='intro';
@@ -375,11 +376,11 @@ el('world').onclick=e=>{
 function hop(){if(isWorld()&&!voyage&&!openDialog()&&jumpTime<0&&castState==='ready'){jumpTime=0;playEffect('jump')}}
 el('hop').onclick=hop;
 const motionKeys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
-function moveStart(dir){if(voyage)return;mapTrail=[];mapAction=null;finishCast();goal=null;held.add(dir);if(dir==='down')frontFacing=true;else frontFacing=false}
+function moveStart(dir){if(voyage)return;mapTrail=[];mapAction=null;finishCast();goal=null;held.add(dir)}
 for(const dir of ['left','right','up','down']){
   const b=el(dir);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);moveStart(dir)};
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(dir);
-  b.onclick=e=>{if(e.detail===0){if(stage==='path'){mapNudge(dir)}else if(dir==='down'){frontFacing=true;draw(false)}else walk(position+(dir==='left'?-.08:.08))}};
+  b.onclick=e=>{if(e.detail===0){if(stage==='path'){mapNudge(dir)}else walk(position+({left:-.08,right:.08}[dir]||0),depth+({up:-.04,down:.04}[dir]||0))}};
 }
 addEventListener('keydown',e=>{
   if(openDialog())return;
@@ -402,12 +403,10 @@ function draw(moving){
   applyRoomDepth();
   const arc=jumpTime<0?0:4*jumpTime*(1-jumpTime)*10;
   a.style.left=(100*position)+'%';a.style.top=(ground-arc)+'%';
-  a.style.transform='translate(-50%,-89.076%) scaleX('+(frontFacing||mood?1:facing)+')';
+  a.style.transform='translate(-50%,-89.076%) scaleX('+paintWalker(moving)+')';
   footShadow.style.left=a.style.left;footShadow.style.top=ground+'%';
   footShadow.style.opacity=String(.28-arc*.018);
   footShadow.style.transform='translate(-50%,-50%) scale('+(1-arc*.035)+')';
-  const pose=mood|| (frontFacing?'front':moving?Math.floor(walkTime*7)%4:'idle');
-  if(pose!==previousPose){a.src=faces[pose]|| (pose==='front'?frontSprite.src:frames[pose].src);previousPose=pose}
   el('moodFx').style.left=a.style.left;el('moodFx').style.top=a.style.top;
   clearHeadroom();
   const dot=el('mapDot');
@@ -420,20 +419,22 @@ function animate(now){
   if(stage==='path'&&!openDialog())updateMap(dt);
   else if(isWorld()&&!openDialog()){
     const x=position,y=depth;
-    const speed=.18;
+    const width=surface().offsetWidth,height=surface().offsetHeight;
+    const speed=strideLength()*3.1;
     let arrived=null;
     if(goal){
-      const dx=goal.x-position,dy=indoor()?goal.y-depth:0;
-      const d=Math.hypot(dx,dy);
-      if(d<=dt*speed){position=goal.x;if(indoor())depth=goal.y;arrived=goal.action;goal=null}
-      else{position+=dx/d*dt*speed;depth+=dy/d*dt*speed}
+      const dx=(goal.x-position)*width,dy=(goal.y-depth)*height;
+      const distance=Math.hypot(dx,dy),travel=dt*speed;
+      if(distance<=travel){position=goal.x;depth=goal.y;arrived=goal.action;goal=null}
+      else{position+=dx/distance*travel/width;depth+=dy/distance*travel/height}
     }else{
-      position=clamp(position+dt*speed*(held.has('right')-held.has('left')),roomMargin(),walkLimit());
-      if(indoor())depth=clamp(depth+dt*.16*(held.has('down')-held.has('up')),.76,.94);
+      const dx=held.has('right')-held.has('left'),dy=held.has('down')-held.has('up');
+      const travel=dt*speed/Math.max(1,Math.hypot(dx,dy));
+      position=clamp(position+travel*dx/width,roomMargin(),walkLimit());
+      depth=clamp(depth+travel*dy/height,.76,.94);
     }
-    const moving=Math.abs(position-x)+Math.abs(depth-y)>.000001;
-    if(Math.abs(position-x)>.000001){facing=Math.sign(position-x);frontFacing=false}else if(depth>y)frontFacing=true;
-    if(moving){const beat=Math.floor(walkTime*3.5);walkTime+=dt;if(jumpTime<0&&Math.floor(walkTime*3.5)!==beat)playEffect('step')}
+    updateGait((position-x)*width,(depth-y)*height);
+    const moving=isStepping;
     if(jumpTime>=0){jumpTime+=dt/.54;if(jumpTime>=1){jumpTime=-1;playEffect('land')}}
     draw(moving);
     if(arrived)arrived();
@@ -443,7 +444,35 @@ function animate(now){
 }
 const frontSprite=new Image();
 frontSprite.src='coast/byeol-front.png';
-let frontFacing=false;
+let walkDirection='side', stepPhase=0, isStepping=false;
+function resetGait(){walkDirection='side';stepPhase=0;isStepping=false}
+function strideLength(){return Math.max(1,actor().offsetHeight*coastalGait.stepRatio)}
+function updateGait(dx,dy){
+  const distance=Math.hypot(dx,dy);
+  isStepping=distance>.015;
+  if(!isStepping)return;
+  // Keep diagonals stable where a path bends or a collision clips one axis.
+  const ax=Math.abs(dx),ay=Math.abs(dy);
+  if(ax>ay*1.15||(ax>=ay*.87&&walkDirection==='side')){
+    walkDirection='side';facing=dx<0?-1:1;
+  }else walkDirection=dy<0?'back':'front';
+  if(jumpTime>=0)return;
+  const next=stepPhase+distance/strideLength();
+  if(Math.floor(next)>Math.floor(stepPhase))playEffect('step');
+  stepPhase=next%2;
+}
+function paintWalker(moving){
+  const direction=mood&&!moving&&jumpTime<0?'front':walkDirection;
+  const airborne=jumpTime>=0||(voyage&&bodyLift>.1);
+  const frame=airborne?2:moving?Math.floor(stepPhase*4):8;
+  const pose=direction+'/'+frame+'/'+mood;
+  if(previousPose!==pose){
+    const src=coastalGait.frame(direction,frame,mood);
+    actor().src=src||(direction==='front'?(faces[mood]||frontSprite.src):faces.idle);
+    previousPose=src?pose:'';
+  }
+  return direction==='side'?facing:1;
+}
 let castState='ready', fishingTimer;
 const messages=[
   [
@@ -490,7 +519,7 @@ function finishCast(){
 }
 function cast(){
   if(stage!=='path'||castState!=='ready'||voyage)return;
-  stop();jumpTime=-1;facing=1;frontFacing=false;draw(false);
+  stop();jumpTime=-1;facing=1;resetGait();draw(false);
   castState='waiting';
   const rig=el('tackle');
   rig.setAttribute('viewBox','525 242 190 175');rig.style.left=position*100+'%';rig.style.top=(depth*100-5.3)+'%';
@@ -588,8 +617,8 @@ function express(name){
       fx.append(mark);
     });
   }
-  mood=name;draw(false);
-  moodTimer=setTimeout(()=>{mood='';fx.replaceChildren();if(isWorld())draw(false)},name==='crying'?1700:1100);
+  mood=name;draw(isStepping);
+  moodTimer=setTimeout(()=>{mood='';fx.replaceChildren();if(isWorld())draw(isStepping)},name==='crying'?1700:1100);
 }
 const pony=actor();
 let trailPoint=null,trailRemainder=0,lastBubbleTime=0;
@@ -631,7 +660,7 @@ pony.addEventListener('pointermove',e=>{
 });
 function poke(){const now=performance.now();pokes=pokes.filter(t=>now-t<1200);pokes.push(now);express(pokes.length>=3?'crying':'surprised')}
 pony.addEventListener('click',e=>{e.stopPropagation();if(!wasStroke)poke();wasStroke=false});
-pony.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)poke()}});
+pony.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)poke()}});
 let audioCtx=null,soundBus=null;
 try{sound=localStorage.getItem('bylhn.sound')!=='off'}catch{}
 function resumeEffects(){
@@ -950,11 +979,10 @@ function resizeMap(){
 addEventListener('resize',resizeMap);
 function drawMap(moving){
   frameScene(moving);
-  const arc=jumpTime<0?0:4*jumpTime*(1-jumpTime)*2.5,a=actor(),pose=mood||(frontFacing?'front':moving?Math.floor(walkTime*8)%4:'idle');
+  const arc=jumpTime<0?0:4*jumpTime*(1-jumpTime)*2.5,a=actor();
   a.style.left=100*position+'%';a.style.top=(100*depth-arc-bodyLift)+'%';
   const weight=voyage&&!quietCamera.matches?voyage.weight:0;
-  a.style.transform='translate(-50%,-89.076%) rotate('+bodyTilt+'deg) scale('+((frontFacing||mood?1:facing)*(1+.36*weight))+','+(1-weight)+')';
-  if(previousPose!==pose){a.src=faces[pose]||(pose==='front'?frontSprite.src:frames[pose].src);previousPose=pose}
+  a.style.transform='translate(-50%,-89.076%) rotate('+bodyTilt+'deg) scale('+(paintWalker(moving)*(1+.36*weight))+','+(1-weight)+')';
   footShadow.style.left=a.style.left;footShadow.style.top=100*depth+'%';footShadow.style.opacity=voyage?0:.31-arc*.06;
   footShadow.style.transform='translate(-50%,-50%)';
   el('moodFx').style.left=a.style.left;el('moodFx').style.top=a.style.top;
@@ -980,7 +1008,7 @@ function waterRing(x,y,size){
     {duration:1050,easing:'ease-out'}).finished.then(()=>ring.remove(),()=>ring.remove());
 }
 function startVoyage(after=null){
-  if(voyage)return;stop();jumpTime=-1;frontFacing=false;finishCast();
+  if(voyage)return;stop();jumpTime=-1;resetGait();finishCast();
   const dest=zone==='main'?'isle':'main';boatSide=zone;boatAt=waterMooring[zone];
   voyage={t:0,weight:0,visitedReef:false,origin:zone,dest,after};facing=Math.sign(boatAt[0]-nodes[zone==='main'?'quay':'landing'][0]);
   el('spots').hidden=true;el('back').disabled=true;el('loc').textContent='나룻배에 오르는 중';
@@ -988,7 +1016,7 @@ function startVoyage(after=null){
 function advanceVoyage(dt){
   const v=voyage,prev=v.t;v.t+=dt;const t=v.t,a=waterMooring[v.origin],b=waterMooring[v.dest];
   const dock=side=>nodes[side==='main'?'quay':'landing'];
-  let p,moving=false;
+  let p;
   if(t<2){
     const crouch=Math.sin(Math.PI*clamp((t-.16)/.56,0,1));
     const step=smooth(clamp((t-.65)/.57,0,1)),hop=Math.sin(Math.PI*step);
@@ -998,7 +1026,7 @@ function advanceVoyage(dt){
     bodyLift=hop*1.85;bodyTilt=facing*(5*crouch-6*hop);
     boatRoll=facing*6*Math.sin(impact*3*Math.PI)*Math.pow(1-impact,2);
     if(prev<1.22&&t>=1.22){playEffect('land');waterRing(a[0],a[1]+5,22)}
-    moving=step>0&&step<1;
+
   }else if(t<11){
     const middle=[614,423],out=t<6.5;
     const u=smooth(clamp((t-(out?2:6.5))/4.5,0,1));
@@ -1014,7 +1042,7 @@ function advanceVoyage(dt){
     const u=clamp((t-11)/1.28,0,1),step=smooth(clamp((u-.18)/.56,0,1));
     boatAt=b;p=mix(b,dock(v.dest),step);facing=Math.sign(dock(v.dest)[0]-b[0]);
     bodyLift=Math.sin(step*Math.PI)*1.25;bodyTilt=facing*Math.sin(step*2*Math.PI)*4;
-    boatRoll=-facing*Math.sin(step*Math.PI)*2.6;moving=step>0&&step<1;
+    boatRoll=-facing*Math.sin(step*Math.PI)*2.6;
     v.weight=.065*Math.sin(Math.PI*clamp(u/.18,0,1))+.08*Math.sin(Math.PI*clamp((u-.74)/.26,0,1));
     if(prev<11.9472&&t>=11.9472)playEffect('land');
     el('loc').textContent='부두에 내리는 중';
@@ -1022,7 +1050,7 @@ function advanceVoyage(dt){
       el('spots').hidden=false;el('back').disabled=false;putFeet(p);if(v.after)v.after();else navigate(nodes[zone==='main'?'quayWalk':'islePier']);}
   }
   el('diveButton').hidden=!voyage||t<2||t>=11||v.visitedReef;
-  putFeet(p);if(moving)walkTime+=dt;drawMap(moving);
+  putFeet(p);drawMap(false);
 }
 function updateMap(dt){
   if(voyage){advanceVoyage(dt);return}
@@ -1035,20 +1063,21 @@ function updateMap(dt){
     drawMap(false);return;
   }
   const p=feet();let q=p,done=null;
+  const pixelsPerUnit=surface().offsetWidth/fieldWidth;
+  const speed=strideLength()*3.65/pixelsPerUnit;
   if(mapTrail.length){
-    const target=mapTrail[0],d=dist(p,target),step=dt*88;
+    const target=mapTrail[0],d=dist(p,target),step=dt*speed;
     if(d<=step){q=target;mapTrail.shift();if(!mapTrail.length){done=mapAction;mapAction=null}}
     else q=mix(p,target,step/d);
   }else{
     const dx=Number(held.has('right'))-Number(held.has('left')),dy=Number(held.has('down'))-Number(held.has('up')),n=Math.hypot(dx,dy);
     if(n){
-      const wanted=[p[0]+dx/n*dt*86,p[1]+dy/n*dt*86],hit=nearest(wanted),radius=hit.edge[2];
+      const wanted=[p[0]+dx/n*dt*speed,p[1]+dy/n*dt*speed],hit=nearest(wanted),radius=hit.edge[2];
       q=hit.d<=radius?wanted:mix(hit.p,wanted,radius/hit.d);
     }
   }
-  const moving=dist(p,q)>.01;
-  if(moving){if(Math.abs(q[0]-p[0])>.03){facing=Math.sign(q[0]-p[0]);frontFacing=false}else frontFacing=q[1]>p[1];
-    const beat=Math.floor(walkTime*3.5);walkTime+=dt;if(jumpTime<0&&beat!==Math.floor(walkTime*3.5))playEffect('step')}
+  updateGait((q[0]-p[0])*pixelsPerUnit,(q[1]-p[1])*pixelsPerUnit);
+  const moving=isStepping;
   putFeet(q);
   if(exitDoor&&dist(q,nodes[exitDoor])>13)exitDoor=null;
   if(held.size&&moving&&jumpTime<0){
@@ -1109,7 +1138,7 @@ function playDoorSound(){
 function enterBuilding(name){
   if(activeDoor)return;
   if(quietCamera.matches){show(name);return}
-  stop();frontFacing=false;draw(false);
+  stop();resetGait();draw(false);
   const d=doorSets[name],shot={name,entered:false,animations:[],timers:[]};
   activeDoor=shot;
   doorShot.className=name;doorShot.setAttribute('aria-label',places[name]+' 문 열기');doorShot.showModal();
