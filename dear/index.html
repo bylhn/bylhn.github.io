@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111d30">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dear, 2026 · 마지막 밤의 초대장</title>
+  <link rel="stylesheet" href="./style.css?v=9">
+  <script src="./app.js?v=6" defer></script>
+</head>
+<body>
+  <main>
+    <section class="opening" id="opening" aria-label="마지막 밤의 우편함 오프닝">
+      <div class="ambient" aria-hidden="true"></div>
+      <video id="introVideo" playsinline preload="auto" src="./mailbox-intro-wide.mp4" poster="./letter-arrived-wide.png" aria-label="우편지기가 닫힌 봉투를 보냅니다"></video>
+      <p class="brand">DEAR, 2026</p>
+      <div class="enter" id="enterPanel" hidden><p>마지막 밤의 초대장이 도착합니다.</p><button id="startButton" type="button">입장하기 ↗</button></div>
+    </section>
+    <section class="invitation" id="invitation" aria-label="2026년 마지막 밤의 초대장" hidden>
+      <div class="scene-art" aria-hidden="true">
+        <div class="artboard">
+        <picture class="last-frame"><source media="(max-width: 700px) and (pointer: coarse)" srcset="./letter-arrived.png"><img src="./letter-arrived-wide.png" alt=""></picture>
+        <div class="clean-plate"></div>
+        <div class="envelope-back"></div>
+        <div class="envelope-gap"></div>
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+        <div class="seal-glow"></div>
+        </div>
+      </div>
+      <div class="shade" aria-hidden="true"></div>
+      <article class="paper">
+        <p class="overline">AN INVITATION FOR YOU</p>
+        <h1>2026년의<br>마지막 밤으로<br>초대합니다</h1>
+        <p class="message">한 해의 끝에서, 당신에게 전하고 싶은 이야기가 있어요.<br>편지는 12월 31일 자정에 열립니다.</p>
+        <p class="ornament">✦</p>
+        <p class="date">2026. 12. 31 · 00:00 KST</p>
+        <p class="countdown" id="countdown" aria-live="off">남은 시간을 확인하는 중…</p>
+        <p class="status" id="status">그날 밤, 이곳에서 다시 만나요.</p>
+      </article>
+      <button class="replay" id="replayButton" type="button">오프닝 다시 보기</button>
+    </section>
+  </main>
+</body>
+</html>
+
+
