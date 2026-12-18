@@ -78,6 +78,10 @@
     <div class="footer">A LITTLE LIGHT FOR <span>2026</span></div>
   </main>
   <div class="preview-banner">비공개 · 화면 시안</div>
+  <section class="personal-opening" id="personalOpening" aria-label="개인 편지 오프닝" hidden>
+    <video id="personalOpeningVideo" playsinline preload="auto" aria-label="개인 편지 오프닝 영상"></video>
+    <button class="close-opening" id="closePersonalOpening" type="button">닫기</button>
+  </section>
   <script>
     (()=>{
       const previewMode = new URLSearchParams(location.search).get('preview') === 'personal';
@@ -133,11 +137,9 @@
       });
     })();
   </script>
-  <section class="personal-opening" id="personalOpening" aria-label="개인 편지 오프닝" hidden>
-    <video id="personalOpeningVideo" playsinline preload="auto" aria-label="개인 편지 오프닝 영상"></video>
-    <button class="close-opening" id="closePersonalOpening" type="button">닫기</button>
-  </section>
+
 </body>
 </html>
+
 
 
